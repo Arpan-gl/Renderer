@@ -1,0 +1,29 @@
+# Local LaTeX Compilation Service
+# Provides local LaTeX compilation with image support
+
+version: '3.8'
+
+services:
+  latex-compiler:
+    build: .
+    container_name: local-latex-compiler
+    ports:
+      - "8080:8080"
+    volumes:
+      # Persist compiled files for debugging (optional)
+      - latex_work:/work
+    environment:
+      - PORT=8080
+      - MAX_FILE_SIZE=52428800  # 50MB
+      - COMPILE_TIMEOUT=120     # 2 minutes for complex documents
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+
+volumes:
+  latex_work:
+    driver: local
