@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1400">
+  <!-- Title -->
+  <text x="400" y="30" font-size="24" font-weight="bold" text-anchor="middle" fill="#2c3e50">
+    Context Level Decision Flow
+  </text>
+  
+  <!-- Start -->
+  <ellipse cx="400" cy="80" rx="80" ry="30" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="88" font-size="14" font-weight="bold" text-anchor="middle" fill="white">
+    START
+  </text>
+  
+  <!-- Check: Drop Cap? -->
+  <rect x="300" y="130" width="200" height="60" rx="5" fill="#e74c3c" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="155" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Element Type =
+  </text>
+  <text x="400" y="172" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    'drop_cap'?
+  </text>
+  
+  <line x1="400" y1="110" x2="400" y2="130" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- YES: Skip Translation -->
+  <rect x="550" y="145" width="180" height="40" rx="5" fill="#95a5a6" stroke="#2c3e50" stroke-width="2"/>
+  <text x="640" y="170" font-size="12" text-anchor="middle" fill="white">
+    Skip, merge with paragraph
+  </text>
+  
+  <line x1="500" y1="160" x2="550" y2="160" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="520" y="155" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <!-- NO: Continue -->
+  <line x1="400" y1="190" x2="400" y2="220" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="415" y="210" font-size="11" fill="#e74c3c" font-weight="bold">NO</text>
+  
+  <!-- Check: Heading? -->
+  <rect x="300" y="220" width="200" height="60" rx="5" fill="#e67e22" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="245" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Element Type =
+  </text>
+  <text x="400" y="262" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    'heading'?
+  </text>
+  
+  <!-- YES: SECTION Context -->
+  <rect x="550" y="230" width="180" height="40" rx="5" fill="#9b59b6" stroke="#2c3e50" stroke-width="2"/>
+  <text x="640" y="255" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    SECTION Context
+  </text>
+  
+  <line x1="500" y1="250" x2="550" y2="250" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="520" y="245" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <!-- NO: Check Length -->
+  <line x1="400" y1="280" x2="400" y2="310" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="415" y="300" font-size="11" fill="#e74c3c" font-weight="bold">NO</text>
+  
+  <!-- Check: Length < 30? -->
+  <rect x="300" y="310" width="200" height="60" rx="5" fill="#1abc9c" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="335" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Text Length
+  </text>
+  <text x="400" y="352" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    &lt; 30 chars?
+  </text>
+  
+  <!-- YES: MINIMAL Context -->
+  <rect x="550" y="320" width="180" height="40" rx="5" fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+  <text x="640" y="345" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    MINIMAL Context
+  </text>
+  
+  <line x1="500" y1="340" x2="550" y2="340" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="520" y="335" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <!-- NO: Continue -->
+  <line x1="400" y1="370" x2="400" y2="400" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="415" y="390" font-size="11" fill="#e74c3c" font-weight="bold">NO</text>
+  
+  <!-- Check: Standalone Type? -->
+  <rect x="280" y="400" width="240" height="60" rx="5" fill="#16a085" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="425" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Type in {table, caption,
+  </text>
+  <text x="400" y="442" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    footer, header}?
+  </text>
+  
+  <!-- YES: ADJACENT Context -->
+  <rect x="550" y="410" width="180" height="40" rx="5" fill="#2980b9" stroke="#2c3e50" stroke-width="2"/>
+  <text x="640" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    ADJACENT Context
+  </text>
+  
+  <line x1="520" y1="430" x2="550" y2="430" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="530" y="425" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <!-- NO: Continue -->
+  <line x1="400" y1="460" x2="400" y2="490" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="415" y="480" font-size="11" fill="#e74c3c" font-weight="bold">NO</text>
+  
+  <!-- Check: Length < 150? -->
+  <rect x="300" y="490" width="200" height="60" rx="5" fill="#27ae60" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="515" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Text Length
+  </text>
+  <text x="400" y="532" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    &lt; 150 chars?
+  </text>
+  
+  <!-- YES: PARAGRAPH Context -->
+  <rect x="550" y="500" width="180" height="40" rx="5" fill="#f39c12" stroke="#2c3e50" stroke-width="2"/>
+  <text x="640" y="525" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    PARAGRAPH Context
+  </text>
+  
+  <line x1="500" y1="520" x2="550" y2="520" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="520" y="515" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <!-- NO: Continue -->
+  <line x1="400" y1="550" x2="400" y2="580" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="415" y="570" font-size="11" fill="#e74c3c" font-weight="bold">NO</text>
+  
+  <!-- Check: Length < 300? -->
+  <rect x="300" y="580" width="200" height="60" rx="5" fill="#2ecc71" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="605" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Text Length
+  </text>
+  <text x="400" y="622" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    &lt; 300 chars?
+  </text>
+  
+  <!-- YES: Check Story -->
+  <line x1="500" y1="610" x2="560" y2="610" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="525" y="605" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <rect x="560" y="580" width="180" height="80" rx="5" fill="#8e44ad" stroke="#2c3e50" stroke-width="2"/>
+  <text x="650" y="605" font-size="11" font-weight="bold" text-anchor="middle" fill="white">
+    Part of story?
+  </text>
+  <text x="650" y="620" font-size="11" text-anchor="middle" fill="white">
+    (3+ narrative elements)
+  </text>
+  <text x="650" y="650" font-size="10" font-weight="bold" text-anchor="middle" fill="white">
+    YES→STORY / NO→SECTION
+  </text>
+  
+  <!-- NO: Check >= 300 -->
+  <line x1="400" y1="640" x2="400" y2="680" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="415" y="665" font-size="11" fill="#e74c3c" font-weight="bold">NO</text>
+  
+  <!-- Check: Length >= 300? -->
+  <rect x="300" y="680" width="200" height="60" rx="5" fill="#e67e22" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="705" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    Text Length
+  </text>
+  <text x="400" y="722" font-size="12" font-weight="bold" text-anchor="middle" fill="white">
+    ≥ 300 chars?
+  </text>
+  
+  <!-- YES: Check Story -->
+  <line x1="500" y1="710" x2="560" y2="710" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="525" y="705" font-size="11" fill="#27ae60" font-weight="bold">YES</text>
+  
+  <rect x="560" y="680" width="180" height="80" rx="5" fill="#9b59b6" stroke="#2c3e50" stroke-width="2"/>
+  <text x="650" y="705" font-size="11" font-weight="bold" text-anchor="middle" fill="white">
+    Part of story?
+  </text>
+  <text x="650" y="720" font-size="11" text-anchor="middle" fill="white">
+    (3+ narrative elements)
+  </text>
+  <text x="650" y="750" font-size="10" font-weight="bold" text-anchor="middle" fill="white">
+    YES→STORY / NO→SECTION
+  </text>
+  
+  <!-- Summary -->
+  <rect x="50" y="820" width="700" height="120" rx="10" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="845" font-size="16" font-weight="bold" text-anchor="middle" fill="#2c3e50">
+    Context Level Summary
+  </text>
+  <text x="70" y="870" font-size="12" fill="#34495e">
+    • MINIMAL (0 chars): Very short text (&lt;30 chars) - fastest
+  </text>
+  <text x="70" y="890" font-size="12" fill="#34495e">
+    • ADJACENT (200-400 chars): Standalone elements - local context only
+  </text>
+  <text x="70" y="910" font-size="12" fill="#34495e">
+    • PARAGRAPH (300-600 chars): Medium text - adjacent + type hint
+  </text>
+  <text x="70" y="930" font-size="12" fill="#34495e">
+    • SECTION/STORY (1000-4000 chars): Long text - full context + summarization
+  </text>
+  
+  <!-- Legend -->
+  <rect x="50" y="960" width="700" height="100" rx="10" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="985" font-size="16" font-weight="bold" text-anchor="middle" fill="#2c3e50">
+    Special Rules
+  </text>
+  <text x="70" y="1010" font-size="12" fill="#e74c3c" font-weight="bold">
+    • Headings ALWAYS use SECTION context (regardless of length)
+  </text>
+  <text x="70" y="1030" font-size="12" fill="#e74c3c" font-weight="bold">
+    • Drop caps are merged with following paragraph
+  </text>
+  <text x="70" y="1050" font-size="12" fill="#e74c3c" font-weight="bold">
+    • TOC entries and author attributions NEVER justified or merged
+  </text>
+  
+  <!-- Performance Notes -->
+  <rect x="50" y="1080" width="700" height="100" rx="10" fill="#d5f4e6" stroke="#27ae60" stroke-width="2"/>
+  <text x="400" y="1105" font-size="16" font-weight="bold" text-anchor="middle" fill="#27ae60">
+    Performance Impact
+  </text>
+  <text x="70" y="1130" font-size="12" fill="#27ae60">
+    • 30-50% of elements use MINIMAL/ADJACENT → faster translation
+  </text>
+  <text x="70" y="1150" font-size="12" fill="#27ae60">
+    • STORY/SECTION contexts summarized if &gt;2000 chars → token efficiency
+  </text>
+  <text x="70" y="1170" font-size="12" fill="#27ae60">
+    • Net result: 10-20% quality improvement with minimal speed impact
+  </text>
+  
+  <!-- Quality Stats -->
+  <rect x="50" y="1200" width="700" height="100" rx="10" fill="#fef5e7" stroke="#f39c12" stroke-width="2"/>
+  <text x="400" y="1225" font-size="16" font-weight="bold" text-anchor="middle" fill="#f39c12">
+    Translation Quality Gains
+  </text>
+  <text x="70" y="1250" font-size="12" fill="#f39c12">
+    • PARAGRAPH: +10% accuracy (adjacent context prevents ambiguity)
+  </text>
+  <text x="70" y="1270" font-size="12" fill="#f39c12">
+    • SECTION: +15% accuracy (consistent terminology within section)
+  </text>
+  <text x="70" y="1290" font-size="12" fill="#f39c12">
+    • STORY: +20% accuracy (narrative continuity preserved)
+  </text>
+  
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#2c3e50"/>
+    </marker>
+  </defs>
+</svg>

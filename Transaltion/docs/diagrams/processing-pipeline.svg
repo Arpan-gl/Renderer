@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="260" viewBox="0 0 980 260" role="img" aria-labelledby="title desc">
+  <title id="title">Processing pipeline</title>
+  <desc id="desc">Linear pipeline from CLI entry through parser, structure extractor, translation engine, and PDF reconstructor, including shared cache and font manager branches.</desc>
+  <defs>
+    <style><![CDATA[
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #1d2545; }
+      .stage { fill: #f6f8ff; stroke: #4c63b6; stroke-width: 1.6; rx: 14; ry: 14; }
+      .support { fill: #fdeff9; stroke: #d653c1; stroke-width: 1.4; rx: 12; ry: 12; }
+      .label { font-size: 16px; font-weight: 600; }
+      .note { font-size: 13px; fill: #445073; }
+    ]]></style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4c63b6" />
+    </marker>
+    <marker id="arrow-accent" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d653c1" />
+    </marker>
+  </defs>
+
+  <rect x="40" y="60" width="150" height="90" class="stage" />
+  <text x="115" y="100" text-anchor="middle" class="label">CLI / main.py</text>
+  <text x="115" y="120" text-anchor="middle" class="note">Validate input</text>
+
+  <rect x="220" y="60" width="150" height="90" class="stage" />
+  <text x="295" y="100" text-anchor="middle" class="label">PDFParser</text>
+  <text x="295" y="120" text-anchor="middle" class="note">Extract content</text>
+
+  <rect x="400" y="60" width="170" height="90" class="stage" />
+  <text x="485" y="100" text-anchor="middle" class="label">StructureExtractor</text>
+  <text x="485" y="120" text-anchor="middle" class="note">Detect layout</text>
+
+  <rect x="600" y="60" width="170" height="90" class="stage" />
+  <text x="685" y="98" text-anchor="middle" class="label">TranslationEngine</text>
+  <text x="685" y="118" text-anchor="middle" class="note">Cache + reflow</text>
+
+  <rect x="800" y="60" width="150" height="90" class="stage" />
+  <text x="875" y="98" text-anchor="middle" class="label">PDFReconstructor</text>
+  <text x="875" y="118" text-anchor="middle" class="note">Render output</text>
+
+  <line x1="190" y1="105" x2="220" y2="105" stroke="#4c63b6" stroke-width="2.2" marker-end="url(#arrow)" />
+  <line x1="370" y1="105" x2="400" y2="105" stroke="#4c63b6" stroke-width="2.2" marker-end="url(#arrow)" />
+  <line x1="570" y1="105" x2="600" y2="105" stroke="#4c63b6" stroke-width="2.2" marker-end="url(#arrow)" />
+  <line x1="770" y1="105" x2="800" y2="105" stroke="#4c63b6" stroke-width="2.2" marker-end="url(#arrow)" />
+
+  <rect x="260" y="170" width="150" height="70" class="support" />
+  <text x="335" y="204" text-anchor="middle" class="label">FontManager</text>
+  <text x="335" y="224" text-anchor="middle" class="note">Map fonts</text>
+
+  <rect x="620" y="170" width="150" height="70" class="support" />
+  <text x="695" y="204" text-anchor="middle" class="label">TranslationCache</text>
+  <text x="695" y="224" text-anchor="middle" class="note">Reuse segments</text>
+
+  <line x1="295" y1="150" x2="295" y2="170" stroke="#d653c1" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+  <line x1="485" y1="150" x2="335" y2="170" stroke="#d653c1" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+  <line x1="685" y1="150" x2="695" y2="170" stroke="#d653c1" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+  <line x1="875" y1="150" x2="695" y2="170" stroke="#d653c1" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+
+  <text x="115" y="40" text-anchor="middle" class="note">Inputs: PDF path, options</text>
+  <text x="875" y="180" text-anchor="middle" class="note">Output: translated PDF</text>
+</svg>

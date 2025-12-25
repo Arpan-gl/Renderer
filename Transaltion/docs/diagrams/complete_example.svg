@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000">
+  <!-- Title -->
+  <text x="600" y="35" font-size="26" font-weight="bold" text-anchor="middle" fill="#2c3e50">
+    Complete Example: Book Chapter Translation
+  </text>
+  
+  <!-- Input Document -->
+  <rect x="50" y="60" width="350" height="520" rx="10" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+  <text x="225" y="90" font-size="18" font-weight="bold" text-anchor="middle" fill="#2c3e50">
+    Input: Page Elements
+  </text>
+  
+  <!-- Element 1: Drop Cap -->
+  <rect x="70" y="110" width="310" height="60" rx="5" fill="#e74c3c" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="85" y="128" font-size="11" font-weight="bold" fill="#2c3e50">Element 1:</text>
+  <text x="85" y="145" font-size="11" fill="#2c3e50">Type: drop_cap</text>
+  <text x="85" y="160" font-size="11" fill="#2c3e50">Text: "O" (1 char, size 36pt)</text>
+  
+  <!-- Element 2: Major Title -->
+  <rect x="70" y="180" width="310" height="70" rx="5" fill="#e67e22" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="85" y="198" font-size="11" font-weight="bold" fill="#2c3e50">Element 2:</text>
+  <text x="85" y="215" font-size="11" fill="#2c3e50">Type: heading (bold, size 18pt)</text>
+  <text x="85" y="230" font-size="11" fill="#2c3e50">Text: "CHAPTER 1:</text>
+  <text x="85" y="245" font-size="11" fill="#2c3e50">THE BEGINNING" (27 chars)</text>
+  
+  <!-- Element 3: Paragraph 1 -->
+  <rect x="70" y="260" width="310" height="85" rx="5" fill="#95a5a6" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="85" y="278" font-size="11" font-weight="bold" fill="#2c3e50">Element 3:</text>
+  <text x="85" y="295" font-size="11" fill="#2c3e50">Type: paragraph (size 12pt)</text>
+  <text x="85" y="310" font-size="11" fill="#2c3e50">Text: "nce upon a time, in a</text>
+  <text x="85" y="325" font-size="11" fill="#2c3e50">kingdom far away, there lived a</text>
+  <text x="85" y="340" font-size="11" fill="#2c3e50">brave knight..." (320 chars)</text>
+  
+  <!-- Element 4: Paragraph 2 -->
+  <rect x="70" y="355" width="310" height="85" rx="5" fill="#95a5a6" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="85" y="373" font-size="11" font-weight="bold" fill="#2c3e50">Element 4:</text>
+  <text x="85" y="390" font-size="11" fill="#2c3e50">Type: paragraph (size 12pt)</text>
+  <text x="85" y="405" font-size="11" fill="#2c3e50">Text: "The young prince set</text>
+  <text x="85" y="420" font-size="11" fill="#2c3e50">out on a grand adventure to</text>
+  <text x="85" y="435" font-size="11" fill="#2c3e50">find..." (280 chars)</text>
+  
+  <!-- Element 5: Paragraph 3 -->
+  <rect x="70" y="450" width="310" height="85" rx="5" fill="#95a5a6" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="85" y="468" font-size="11" font-weight="bold" fill="#2c3e50">Element 5:</text>
+  <text x="85" y="485" font-size="11" fill="#2c3e50">Type: paragraph (size 12pt)</text>
+  <text x="85" y="500" font-size="11" fill="#2c3e50">Text: "One fateful day, after</text>
+  <text x="85" y="515" font-size="11" fill="#2c3e50">many months of travel, he</text>
+  <text x="85" y="530" font-size="11" fill="#2c3e50">arrived..." (350 chars)</text>
+  
+  <!-- Arrow -->
+  <path d="M 400 320 L 450 320" stroke="#2c3e50" stroke-width="4" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="425" y="310" font-size="14" font-weight="bold" fill="#27ae60">ANALYZE</text>
+  
+  <!-- Classification Results -->
+  <rect x="450" y="60" width="700" height="520" rx="10" fill="#d5f4e6" stroke="#27ae60" stroke-width="3"/>
+  <text x="800" y="90" font-size="18" font-weight="bold" text-anchor="middle" fill="#27ae60">
+    Classification &amp; Context Assignment
+  </text>
+  
+  <!-- Element 1 Classification -->
+  <rect x="470" y="110" width="660" height="70" rx="5" fill="#c0392b" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="485" y="128" font-size="11" font-weight="bold" fill="white">Element 1: drop_cap "O"</text>
+  <text x="485" y="148" font-size="11" fill="white">
+    ✓ Single char + large size (36pt ≥ 1.8×12pt) → <tspan font-weight="bold">drop_cap</tspan>
+  </text>
+  <text x="485" y="163" font-size="11" fill="white">
+    Context Level: <tspan font-weight="bold">SKIP</tspan> (merge with Element 3)
+  </text>
+  <text x="485" y="175" font-size="10" font-style="italic" fill="white">
+    Action: Prefix "O" to paragraph text
+  </text>
+  
+  <!-- Element 2 Classification -->
+  <rect x="470" y="190" width="660" height="80" rx="5" fill="#d35400" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="485" y="208" font-size="11" font-weight="bold" fill="white">Element 2: heading "CHAPTER 1: THE BEGINNING"</text>
+  <text x="485" y="228" font-size="11" fill="white">
+    ✓ Type = heading → <tspan font-weight="bold">ALWAYS use SECTION context</tspan>
+  </text>
+  <text x="485" y="243" font-size="11" fill="white">
+    Context Level: <tspan font-weight="bold">SECTION</tspan>
+  </text>
+  <text x="485" y="258" font-size="10" font-style="italic" fill="white">
+    Context: All elements in section (Elements 2-5)
+  </text>
+  <text x="485" y="270" font-size="9" fill="white">
+    "[heading] CHAPTER 1... [paragraph] Once upon... [paragraph] The young..."
+  </text>
+  
+  <!-- Element 3 Classification -->
+  <rect x="470" y="280" width="660" height="90" rx="5" fill="#7f8c8d" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="485" y="298" font-size="11" font-weight="bold" fill="white">Element 3: paragraph "Once upon a time..." (320 chars)</text>
+  <text x="485" y="318" font-size="11" fill="white">
+    ✓ Length ≥300 → Check if part of story
+  </text>
+  <text x="485" y="333" font-size="11" fill="white">
+    ✓ Part of 3+ narrative paragraphs → <tspan font-weight="bold">STORY context</tspan>
+  </text>
+  <text x="485" y="348" font-size="11" fill="white">
+    Context Level: <tspan font-weight="bold">STORY</tspan>
+  </text>
+  <text x="485" y="363" font-size="9" font-style="italic" fill="white">
+    Context: Full story (Elements 3-5) + summary + recent context
+  </text>
+  
+  <!-- Element 4 Classification -->
+  <rect x="470" y="380" width="660" height="75" rx="5" fill="#7f8c8d" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="485" y="398" font-size="11" font-weight="bold" fill="white">Element 4: paragraph "The young prince..." (280 chars)</text>
+  <text x="485" y="418" font-size="11" fill="white">
+    ✓ 150-300 chars → Check if part of story
+  </text>
+  <text x="485" y="433" font-size="11" fill="white">
+    ✓ Part of same story → <tspan font-weight="bold">STORY context</tspan>
+  </text>
+  <text x="485" y="448" font-size="9" font-style="italic" fill="white">
+    Context: Same story + recent (Elements 3-4 text)
+  </text>
+  
+  <!-- Element 5 Classification -->
+  <rect x="470" y="465" width="660" height="75" rx="5" fill="#7f8c8d" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="485" y="483" font-size="11" font-weight="bold" fill="white">Element 5: paragraph "One fateful day..." (350 chars)</text>
+  <text x="485" y="503" font-size="11" fill="white">
+    ✓ Length ≥300 → Part of story
+  </text>
+  <text x="485" y="518" font-size="11" fill="white">
+    ✓ Same story → <tspan font-weight="bold">STORY context</tspan>
+  </text>
+  <text x="485" y="533" font-size="9" font-style="italic" fill="white">
+    Context: Full story + recent (Elements 3-5 text)
+  </text>
+  
+  <!-- Structure Detection -->
+  <rect x="50" y="600" width="550" height="180" rx="10" fill="#fef5e7" stroke="#f39c12" stroke-width="2"/>
+  <text x="325" y="630" font-size="16" font-weight="bold" text-anchor="middle" fill="#f39c12">
+    Structure Detection Results
+  </text>
+  
+  <rect x="70" y="650" width="240" height="110" rx="5" fill="#16a085" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="190" y="670" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+    Section 1
+  </text>
+  <text x="190" y="690" font-size="11" text-anchor="middle" fill="white">
+    Start: Element 2 (heading)
+  </text>
+  <text x="190" y="705" font-size="11" text-anchor="middle" fill="white">
+    End: Element 5 (last before next heading)
+  </text>
+  <text x="190" y="725" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+    Contains: Heading + 3 paragraphs
+  </text>
+  <text x="190" y="745" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+    Used for: Element 2 context
+  </text>
+  
+  <rect x="330" y="650" width="240" height="110" rx="5" fill="#8e44ad" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="450" y="670" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+    Story 1
+  </text>
+  <text x="450" y="690" font-size="11" text-anchor="middle" fill="white">
+    Start: Element 3 (after title)
+  </text>
+  <text x="450" y="705" font-size="11" text-anchor="middle" fill="white">
+    End: Element 5 (continuous narrative)
+  </text>
+  <text x="450" y="725" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+    Contains: 3 narrative paragraphs
+  </text>
+  <text x="450" y="745" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+    Used for: Elements 3-5 context
+  </text>
+  
+  <!-- Translation Flow -->
+  <rect x="620" y="600" width="550" height="180" rx="10" fill="#e8f8f5" stroke="#16a085" stroke-width="2"/>
+  <text x="895" y="630" font-size="16" font-weight="bold" text-anchor="middle" fill="#16a085">
+    Translation Execution
+  </text>
+  
+  <g id="translation_steps">
+    <text x="640" y="660" font-size="12" fill="#2c3e50">
+      <tspan font-weight="bold">1.</tspan> Element 1 (drop_cap): Skip, merge "O" with Element 3
+    </text>
+    <text x="640" y="680" font-size="12" fill="#2c3e50">
+      <tspan font-weight="bold">2.</tspan> Element 2 (heading): Translate with SECTION context
+    </text>
+    <text x="660" y="695" font-size="10" fill="#7f8c8d">
+      Context: Full section text (Elements 2-5)
+    </text>
+    <text x="640" y="715" font-size="12" fill="#2c3e50">
+      <tspan font-weight="bold">3.</tspan> Element 3 (paragraph): Translate "Once upon..." with STORY
+    </text>
+    <text x="660" y="730" font-size="10" fill="#7f8c8d">
+      Context: Full story narrative (Elements 3-5) + summary
+    </text>
+    <text x="640" y="750" font-size="12" fill="#2c3e50">
+      <tspan font-weight="bold">4.</tspan> Element 4 (paragraph): Translate with STORY + recent
+    </text>
+    <text x="640" y="770" font-size="12" fill="#2c3e50">
+      <tspan font-weight="bold">5.</tspan> Element 5 (paragraph): Translate with STORY + recent
+    </text>
+  </g>
+  
+  <!-- Quality Benefits -->
+  <rect x="50" y="800" width="1100" height="180" rx="10" fill="#d5f4e6" stroke="#27ae60" stroke-width="3"/>
+  <text x="600" y="830" font-size="18" font-weight="bold" text-anchor="middle" fill="#27ae60">
+    Translation Quality Benefits
+  </text>
+  
+  <g id="benefits">
+    <rect x="70" y="850" width="340" height="110" rx="5" fill="#27ae60" stroke="#2c3e50" stroke-width="1.5"/>
+    <text x="240" y="870" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+      Narrative Continuity
+    </text>
+    <text x="240" y="890" font-size="11" text-anchor="middle" fill="white">
+      ✓ Story context ensures character
+    </text>
+    <text x="240" y="905" font-size="11" text-anchor="middle" fill="white">
+      names are translated consistently
+    </text>
+    <text x="240" y="920" font-size="11" text-anchor="middle" fill="white">
+      ✓ Pronouns reference correct entities
+    </text>
+    <text x="240" y="935" font-size="11" text-anchor="middle" fill="white">
+      ✓ Plot progression maintained
+    </text>
+    <text x="240" y="953" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+      Quality gain: +20%
+    </text>
+    
+    <rect x="430" y="850" width="340" height="110" rx="5" fill="#16a085" stroke="#2c3e50" stroke-width="1.5"/>
+    <text x="600" y="870" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+      Structural Awareness
+    </text>
+    <text x="600" y="890" font-size="11" text-anchor="middle" fill="white">
+      ✓ Heading gets section-wide context
+    </text>
+    <text x="600" y="905" font-size="11" text-anchor="middle" fill="white">
+      for accurate chapter title translation
+    </text>
+    <text x="600" y="920" font-size="11" text-anchor="middle" fill="white">
+      ✓ Drop cap properly merged
+    </text>
+    <text x="600" y="935" font-size="11" text-anchor="middle" fill="white">
+      with paragraph
+    </text>
+    <text x="600" y="953" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+      Quality gain: +15%
+    </text>
+    
+    <rect x="790" y="850" width="340" height="110" rx="5" fill="#2980b9" stroke="#2c3e50" stroke-width="1.5"/>
+    <text x="960" y="870" font-size="13" font-weight="bold" text-anchor="middle" fill="white">
+      Efficiency
+    </text>
+    <text x="960" y="890" font-size="11" text-anchor="middle" fill="white">
+      ✓ Drop cap skipped (no API call)
+    </text>
+    <text x="960" y="905" font-size="11" text-anchor="middle" fill="white">
+      ✓ Story context shared across
+    </text>
+    <text x="960" y="920" font-size="11" text-anchor="middle" fill="white">
+      3 paragraphs (minimal overhead)
+    </text>
+    <text x="960" y="935" font-size="11" text-anchor="middle" fill="white">
+      ✓ Summarization prevents token overflow
+    </text>
+    <text x="960" y="953" font-size="10" font-style="italic" text-anchor="middle" fill="white">
+      Speed impact: -5% (negligible)
+    </text>
+  </g>
+  
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#2c3e50"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,29 @@
+# Local LLM Service for AI Detection Bypass
+# Run with: docker-compose up -d
+
+version: '3.8'
+
+services:
+  local-llm:
+    build: .
+    container_name: local-llm-humanizer
+    ports:
+      - "11434:11434"
+    volumes:
+      # Persist models so they don't need to be re-downloaded
+      - ollama_models:/root/.ollama/models
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_NUM_PARALLEL=2
+      - OLLAMA_MAX_LOADED_MODELS=2
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+
+volumes:
+  ollama_models:
+    driver: local

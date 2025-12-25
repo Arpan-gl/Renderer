@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  rag-db:
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: rag_password_change_me
+      POSTGRES_DB: rag_database
+    ports:
+      - "5433:5432"  # Different port to avoid conflict with main DB
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+      - ./init-rag-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_user -d rag_database"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rag_pgdata:
+    driver: local

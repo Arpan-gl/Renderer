@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">Data model relationships</title>
+  <desc id="desc">Diagram showing Document, Page, TextElement, TableElement, ImageElement, and related value objects along with their connections.</desc>
+  <defs>
+    <style><![CDATA[
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #15213f; }
+      .entity { fill: #ffffff; stroke: #4c63b6; stroke-width: 1.8; rx: 14; ry: 14; }
+      .value { fill: #f6f7ff; stroke: #8a9bdc; stroke-width: 1.4; rx: 12; ry: 12; }
+      .header { font-size: 18px; font-weight: 700; }
+      .attrib { font-size: 14px; fill: #38466c; }
+      .note { font-size: 13px; fill: #4f5a7c; }
+    ]]></style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#4c63b6" />
+    </marker>
+  </defs>
+
+  <rect x="360" y="30" width="240" height="140" class="entity" />
+  <text x="480" y="70" text-anchor="middle" class="header">Document</text>
+  <text x="380" y="98" class="attrib">+ pages: List[Page]</text>
+  <text x="380" y="118" class="attrib">+ fonts: Dict[str, FontInfo]</text>
+  <text x="380" y="138" class="attrib">+ metadata: Dict[str, Any]</text>
+
+  <rect x="120" y="210" width="250" height="150" class="entity" />
+  <text x="245" y="250" text-anchor="middle" class="header">Page</text>
+  <text x="140" y="278" class="attrib">+ number: int</text>
+  <text x="140" y="298" class="attrib">+ width, height: float</text>
+  <text x="140" y="318" class="attrib">+ elements: List[Element]</text>
+  <text x="140" y="338" class="attrib">+ columns: List[Column]</text>
+  <text x="140" y="358" class="attrib">+ margins: Margins</text>
+  <text x="140" y="378" class="attrib">+ links: List[Link]</text>
+
+  <rect x="480" y="210" width="210" height="160" class="entity" />
+  <text x="585" y="250" text-anchor="middle" class="header">TextElement</text>
+  <text x="500" y="278" class="attrib">+ text: str</text>
+  <text x="500" y="298" class="attrib">+ bbox: BoundingBox</text>
+  <text x="500" y="318" class="attrib">+ font: FontStyle</text>
+  <text x="500" y="338" class="attrib">+ alignment: TextAlignment</text>
+  <text x="500" y="358" class="attrib">+ element_type: str</text>
+  <text x="500" y="378" class="attrib">+ drop_cap_layout?: DropCapLayout</text>
+
+  <rect x="740" y="210" width="180" height="150" class="entity" />
+  <text x="830" y="250" text-anchor="middle" class="header">TableElement</text>
+  <text x="760" y="278" class="attrib">+ rows, cols: int</text>
+  <text x="760" y="298" class="attrib">+ cells: Matrix[Text]</text>
+  <text x="760" y="318" class="attrib">+ bbox: BoundingBox</text>
+  <text x="760" y="338" class="attrib">+ borders: BorderStyle</text>
+
+  <rect x="760" y="390" width="160" height="100" class="entity" />
+  <text x="840" y="430" text-anchor="middle" class="header">ImageElement</text>
+  <text x="780" y="458" class="attrib">+ image_data: bytes</text>
+  <text x="780" y="478" class="attrib">+ bbox: BoundingBox</text>
+  <text x="780" y="498" class="attrib">+ format: str</text>
+
+  <rect x="80" y="410" width="200" height="90" class="value" />
+  <text x="100" y="440" class="attrib">BoundingBox</text>
+  <text x="100" y="460" class="note">x, y, width, height</text>
+
+  <rect x="310" y="410" width="200" height="90" class="value" />
+  <text x="330" y="440" class="attrib">FontStyle</text>
+  <text x="330" y="460" class="note">family, size, weight, color</text>
+
+  <rect x="540" y="410" width="200" height="90" class="value" />
+  <text x="560" y="440" class="attrib">TextAlignment</text>
+  <text x="560" y="460" class="note">horizontal, line spacing</text>
+
+  <rect x="350" y="180" width="120" height="70" class="value" />
+  <text x="365" y="212" class="attrib">Column</text>
+  <text x="365" y="232" class="note">x, width, elements</text>
+
+  <line x1="480" y1="170" x2="245" y2="210" stroke="#4c63b6" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="335" y="188" text-anchor="middle" class="note">1..* pages</text>
+
+  <line x1="245" y1="360" x2="140" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="585" y1="370" x2="640" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="585" y1="370" x2="410" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="585" y1="370" x2="540" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="830" y1="360" x2="840" y2="390" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <line x1="480" y1="370" x2="410" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="480" y1="370" x2="140" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <line x1="245" y1="360" x2="410" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="245" y1="320" x2="410" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <line x1="245" y1="320" x2="410" y2="410" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+  <line x1="245" y1="300" x2="390" y2="225" stroke="#4c63b6" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <line x1="245" y1="300" x2="545" y2="210" stroke="#4c63b6" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="410" y="284" text-anchor="middle" class="note">elements</text>
+
+  <line x1="245" y1="360" x2="830" y2="360" stroke="#4c63b6" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="540" y="346" text-anchor="middle" class="note">tables/images</text>
+
+  <text x="80" y="70" class="note">All elements share BoundingBox and styling value objects.</text>
+</svg>
