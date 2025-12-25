@@ -3,21 +3,15 @@ import { getCurrentUser } from '@/lib/auth';
 import { getUserByClerkId, deductCredits } from '@/lib/database';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { createDocument } from '@/lib/rag';
-<<<<<<< Updated upstream
-=======
 import { 
   getImageDimensions,
   cropImageRegion,
 } from '@/lib/document-ai';
 import { getModelForQuality, type QualityMode } from '@/lib/gemini';
->>>>>>> Stashed changes
 
 export const runtime = 'nodejs';
 
 // Cost per image conversion (in credits)
-<<<<<<< Updated upstream
-const CONVERSION_COST = 3;
-=======
 const CONVERSION_COST_FAST = 3;
 const CONVERSION_COST_QUALITY = 5;
 
@@ -276,7 +270,6 @@ Start with \\documentclass and end with \\end{document}.`;
 
   return prompt;
 }
->>>>>>> Stashed changes
 
 export async function POST(request: NextRequest) {
   try {
@@ -293,10 +286,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const imageFile = formData.get('image') as File;
     const documentTitle = formData.get('title') as string || 'Document from Image';
-<<<<<<< Updated upstream
-=======
     const qualityMode = (formData.get('quality') as QualityMode) || 'quality';
->>>>>>> Stashed changes
 
     if (!imageFile) {
       return NextResponse.json(
@@ -314,17 +304,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-<<<<<<< Updated upstream
-    // Check file size (max 5MB)
-    if (imageFile.size > 5 * 1024 * 1024) {
-      return NextResponse.json(
-        { error: 'Image file too large. Maximum 5MB allowed.' },
-=======
     // Check file size (max 10MB)
     if (imageFile.size > 10 * 1024 * 1024) {
       return NextResponse.json(
         { error: 'Image file too large. Maximum 10MB allowed.' },
->>>>>>> Stashed changes
         { status: 400 }
       );
     }
@@ -342,15 +325,6 @@ export async function POST(request: NextRequest) {
 
     // Check if user is admin (admins have unlimited credits)
     const isAdmin = userRecord.role === 'admin';
-<<<<<<< Updated upstream
-    
-    // Check credits if not admin
-    if (!isAdmin && userRecord.credits < CONVERSION_COST) {
-      return NextResponse.json(
-        { 
-          error: 'Insufficient credits',
-          required: CONVERSION_COST,
-=======
     const conversionCost = qualityMode === 'quality' ? CONVERSION_COST_QUALITY : CONVERSION_COST_FAST;
     
     // Check credits if not admin
@@ -359,7 +333,6 @@ export async function POST(request: NextRequest) {
         { 
           error: 'Insufficient credits',
           required: conversionCost,
->>>>>>> Stashed changes
           current: userRecord.credits || 0
         },
         { status: 402 }
@@ -368,11 +341,7 @@ export async function POST(request: NextRequest) {
 
     // Deduct credits (skipped for admins)
     if (!isAdmin) {
-<<<<<<< Updated upstream
-      const creditResult = await deductCredits(clerkId, CONVERSION_COST);
-=======
       const creditResult = await deductCredits(clerkId, conversionCost);
->>>>>>> Stashed changes
       if (!creditResult.success) {
         return NextResponse.json(
           { error: 'Failed to deduct credits' },
@@ -393,32 +362,6 @@ export async function POST(request: NextRequest) {
       }
 
       const client = new GoogleGenerativeAI(apiKey);
-<<<<<<< Updated upstream
-      const model = client.getGenerativeModel({ model: 'gemini-3-flash-preview' });
-
-      // Analyze image with vision - specifically looking for logos and graphics
-      const analysisPrompt = `You are an expert document analyzer. Analyze this image thoroughly and extract ALL content including:
-
-CRITICAL ANALYSIS REQUIREMENTS:
-1. LOGOS/IMAGES: Identify and describe ALL logos, images, graphics in detail (location, size, colors, what it depicts)
-2. Text content: Transcribe exactly as it appears (preserve case, formatting)
-3. Layout structure (headers, subheaders, body text, lists, spacing)
-4. Text formatting (bold, italic, underline, colors, font sizes)
-5. Tables or data structures
-6. Color scheme and background colors
-7. Special elements (boxes, lines, borders, emphasis)
-8. Overall page layout and dimensions
-
-For any LOGO or IMAGE found, describe:
-- Exact position on page (top-left, center, etc.)
-- Approximate size relative to page
-- Colors and design elements
-- Any text within the logo/image
-
-IMPORTANT: Do NOT skip or ignore logos/images - they are critical for document recreation.`;
-
-      const imageAnalysis = await model.generateContent([
-=======
       const modelName = getModelForQuality(qualityMode);
       const model = client.getGenerativeModel({ model: modelName });
 
@@ -451,68 +394,23 @@ IMPORTANT: Do NOT skip or ignore logos/images - they are critical for document r
       console.log(`[route] Generating LaTeX using ${modelName}...`);
       
       const latexGeneration = await model.generateContent([
->>>>>>> Stashed changes
         {
           inlineData: {
             mimeType: imageFile.type,
             data: base64Image,
           },
         },
-<<<<<<< Updated upstream
-        {
-          text: analysisPrompt,
-        },
-      ]);
-
-      const analysisText = imageAnalysis.response.text();
-
-      // Generate LaTeX from the analysis - with embedded image preparation
-      const latexPrompt = `You are an expert LaTeX document generator. Based on this analysis of an image document, create a complete, well-formatted LaTeX document that EXACTLY recreates the document including all logos and visual elements.
-
-IMAGE ANALYSIS:
-${analysisText}
-
-CRITICAL REQUIREMENTS:
-1. Recreate the document EXACTLY as shown in the analysis
-2. If a LOGO/IMAGE is mentioned, create a placeholder: \\includegraphics[width=3cm]{logo.png} at the correct position
-3. Preserve all text content exactly as transcribed
-4. Recreate all formatting (bold, italic, underline, colors)
-5. Maintain the exact layout and spacing
-6. For diagrams/graphics described, use TikZ to recreate them
-7. Include all necessary packages: graphicx, tikz, xcolor, geometry, etc.
-8. The document MUST be compilable with pdflatex
-9. Always include \\documentclass{article} and \\end{document}
-
-If logos are present in the original, they MUST be included in the output using \\includegraphics commands.
-
-OUTPUT: ONLY valid, compilable LaTeX code. No explanations or markdown.`;
-
-      const latexGeneration = await model.generateContent(latexPrompt);
-      let latexContent = latexGeneration.response.text();
-
-      // Clean up LaTeX if needed
-=======
         { text: latexPrompt },
       ]);
 
       let latexContent = latexGeneration.response.text();
 
       // Clean up LaTeX
->>>>>>> Stashed changes
       let cleanedLatex = latexContent
         .replace(/```latex\n?/g, '')
         .replace(/```\n?/g, '')
         .trim();
 
-<<<<<<< Updated upstream
-      // Ensure it has document structure with image embedding support
-      if (!cleanedLatex.includes('\\documentclass')) {
-        cleanedLatex = `\\documentclass{article}
-\\usepackage{tikz}
-\\usetikzlibrary{shapes.geometric, arrows, positioning}
-\\usepackage{xcolor}
-\\usepackage{graphicx}
-=======
       // Ensure it has document structure
       if (!cleanedLatex.includes('\\documentclass')) {
         cleanedLatex = `\\documentclass[11pt,a4paper]{article}
@@ -521,7 +419,6 @@ OUTPUT: ONLY valid, compilable LaTeX code. No explanations or markdown.`;
 \\usepackage{xcolor}
 \\usepackage[top=1cm,bottom=1cm,left=2cm,right=2cm]{geometry}
 \\pagestyle{empty}
->>>>>>> Stashed changes
 
 \\begin{document}
 
@@ -530,36 +427,11 @@ ${cleanedLatex}
 \\end{document}`;
       }
 
-<<<<<<< Updated upstream
-      // Embed the source image in the LaTeX preamble for reference
-      // Convert image to inline base64 data for embedding
-      const imageExtension = imageFile.type === 'image/png' ? 'png' : 
-                             imageFile.type === 'image/jpeg' ? 'jpg' : 
-                             imageFile.type === 'image/webp' ? 'png' : 'png';
-      
-      // Inject the image as a macro that can be used in the document
-      // Using the image data URL approach for external compiler compatibility
-      const preambleAddition = `
-% Embedded image data
-\\newcommand{\\documentimage}{
-  \\includegraphics[width=\\linewidth,height=\\textheight,keepaspectratio]{image.${imageExtension}}
-}
-`;
-
-      // Add reference image comment at the beginning
-      if (cleanedLatex.includes('\\begin{document}')) {
-        // If the document mentions needing the image, prepare it
-        // Note: External LaTeX compilers need the actual image file, so we'll note this
-        cleanedLatex = cleanedLatex.replace(
-          '\\begin{document}',
-          preambleAddition + '\\begin{document}'
-=======
       // Ensure required packages are included
       if (!cleanedLatex.includes('\\usepackage{graphicx}') && hasValidImages) {
         cleanedLatex = cleanedLatex.replace(
           '\\begin{document}',
           '\\usepackage{graphicx}\n\\usepackage[absolute,overlay]{textpos}\n\\begin{document}'
->>>>>>> Stashed changes
         );
       }
 
@@ -567,23 +439,16 @@ ${cleanedLatex}
       if (!cleanedLatex.includes('\\end{document}')) {
         cleanedLatex += '\n\\end{document}';
       }
-<<<<<<< Updated upstream
-=======
       
       // Remove any page break commands to ensure single page
       cleanedLatex = cleanedLatex.replace(/\\newpage/g, '');
       cleanedLatex = cleanedLatex.replace(/\\clearpage/g, '');
       cleanedLatex = cleanedLatex.replace(/\\pagebreak/g, '');
->>>>>>> Stashed changes
 
       // Extract title from LaTeX or use provided
       const titleMatch = cleanedLatex.match(/\\title\{([^}]+)\}/);
       const extractedTitle = titleMatch ? titleMatch[1] : documentTitle;
 
-<<<<<<< Updated upstream
-      // Create document in database with embedded image data
-      // Store the base64 image as metadata for later PDF compilation
-=======
       // Prepare visual elements metadata for storage (re-indexed from 0)
       const visualElementsMetadata = detectedElements.map((el, index) => ({
         index,
@@ -609,7 +474,6 @@ ${cleanedLatex}
       }
 
       // Create document in database
->>>>>>> Stashed changes
       const document = await createDocument({
         userId: user.dbUser.id,
         title: extractedTitle,
@@ -619,11 +483,6 @@ ${cleanedLatex}
         metadata: {
           sourceImageBase64: base64Image,
           sourceImageMimeType: imageFile.type,
-<<<<<<< Updated upstream
-          sourceImageExtension: imageExtension,
-          sourceImageFilename: imageFile.name,
-          hasEmbeddedImage: cleanedLatex.includes('\\includegraphics')
-=======
           sourceImageFilename: imageFile.name,
           sourceImageWidth: imageDimensions.width,
           sourceImageHeight: imageDimensions.height,
@@ -631,7 +490,6 @@ ${cleanedLatex}
           hasEmbeddedImages: visualElementsMetadata.length > 0,
           qualityMode,
           modelUsed: modelName,
->>>>>>> Stashed changes
         }
       });
 
@@ -640,13 +498,6 @@ ${cleanedLatex}
         documentId: document.id,
         title: extractedTitle,
         message: 'Image converted to PDF successfully',
-<<<<<<< Updated upstream
-        hasEmbeddedImage: cleanedLatex.includes('\\includegraphics')
-      });
-    } catch (error) {
-      // Refund credits on error
-      await deductCredits(clerkId, -CONVERSION_COST);
-=======
         hasEmbeddedImages: visualElementsMetadata.length > 0,
         visualElementCount: visualElementsMetadata.length,
         qualityMode,
@@ -656,7 +507,6 @@ ${cleanedLatex}
       // Refund credits on error
       const refundCost = qualityMode === 'quality' ? CONVERSION_COST_QUALITY : CONVERSION_COST_FAST;
       await deductCredits(clerkId, -refundCost);
->>>>>>> Stashed changes
       
       console.error('Image conversion error:', error);
       return NextResponse.json(
