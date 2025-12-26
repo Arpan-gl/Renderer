@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getUserByClerkId, deductCredits } from '@/lib/database';
+import { getUserCredits, deductCredits } from '@/lib/database';
 import { getGeminiClient } from '@/lib/gemini';
 import { createDocument, indexDocument } from '@/lib/rag';
 import { 
@@ -84,14 +84,14 @@ export async function POST(request: NextRequest) {
 
     // Check user credits
     const clerkId = user.clerkUser.id;
-    const currentCredits = await getUserByClerkId(clerkId);
+    const currentCredits = await getUserCredits(clerkId);
     
-    if (!currentCredits || currentCredits.credits < GENERATION_COST) {
+    if (currentCredits < GENERATION_COST) {
       return NextResponse.json(
         { 
           error: 'Insufficient credits',
           required: GENERATION_COST,
-          current: currentCredits?.credits || 0
+          current: currentCredits
         },
         { status: 402 }
       );

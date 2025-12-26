@@ -88,9 +88,27 @@ export default function ViewPage({ params }: { params: Promise<{ documentId: str
     const titleMatch = latex.match(/\\title\{([^}]+)\}/)
     const title = titleMatch ? titleMatch[1] : "Untitled Document"
     
-    // Extract author
-    const authorMatch = latex.match(/\\author\{([^}]+)\}/)
-    const author = authorMatch ? authorMatch[1] : null
+    // Extract author - handle nested braces like \textbf{...}
+    const authorMatch = latex.match(/\\author\{((?:[^{}]|\{[^{}]*\})*)\}/)
+    let author = authorMatch ? authorMatch[1] : null
+    // Clean up LaTeX commands from author (handle nested braces)
+    if (author) {
+      let prev = ''
+      while (prev !== author) {
+        prev = author
+        author = author
+          .replace(/\\textbf\{([^{}]*)\}/g, '$1')
+          .replace(/\\textit\{([^{}]*)\}/g, '$1')
+          .replace(/\\emph\{([^{}]*)\}/g, '$1')
+          .replace(/\\text\{([^{}]*)\}/g, '$1')
+          .replace(/\\IEEEauthorblockN\{([^{}]*)\}/g, '$1')
+          .replace(/\\IEEEauthorblockA\{([^{}]*)\}/g, '$1')
+      }
+      author = author
+        .replace(/\\\\|\\newline/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    }
     
     // Extract date
     const dateMatch = latex.match(/\\date\{([^}]+)\}/)

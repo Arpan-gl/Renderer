@@ -165,12 +165,35 @@ export function EditorContent({
   const parseLatex = (content: string) => {
     try {
       const titleMatch = content.match(/\\title\{([^}]+)\}/)
-      const authorMatch = content.match(/\\author\{([^}]+)\}/)
+      // Use a more robust regex for author that handles nested braces
+      const authorMatch = content.match(/\\author\{((?:[^{}]|\{[^{}]*\})*)\}/)
       const abstractMatch = content.match(/\\begin\{abstract\}([\s\S]*?)\end\{abstract\}/)
 
-      const title = titleMatch?.[1] || 'Untitled'
-      const author = authorMatch?.[1]
-      const abstract = abstractMatch?.[1]?.trim()
+      // Clean up LaTeX commands from extracted text
+      const cleanLatex = (text: string | undefined) => {
+        if (!text) return text
+        let cleaned = text
+        // Recursively remove LaTeX commands with braces
+        let prev = ''
+        while (prev !== cleaned) {
+          prev = cleaned
+          cleaned = cleaned
+            .replace(/\\textbf\{([^{}]*)\}/g, '$1')
+            .replace(/\\textit\{([^{}]*)\}/g, '$1')
+            .replace(/\\emph\{([^{}]*)\}/g, '$1')
+            .replace(/\\text\{([^{}]*)\}/g, '$1')
+            .replace(/\\IEEEauthorblockN\{([^{}]*)\}/g, '$1')
+            .replace(/\\IEEEauthorblockA\{([^{}]*)\}/g, '$1')
+        }
+        return cleaned
+          .replace(/\\\\|\\newline/g, ', ')
+          .replace(/\s+/g, ' ')
+          .trim()
+      }
+
+      const title = cleanLatex(titleMatch?.[1]) || 'Untitled'
+      const author = cleanLatex(authorMatch?.[1])
+      const abstract = cleanLatex(abstractMatch?.[1])
 
       const sections: ParsedDocument['sections'] = []
       const sectionRegex = /\\section\{([^}]+)\}|\\subsection\{([^}]+)\}/g
@@ -200,7 +223,10 @@ export function EditorContent({
     try {
       console.log("Generating PDF from LaTeX...")
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 60000) // 60s timeout
+      const timeoutId = setTimeout(() => {
+        controller.abort()
+        console.error("PDF generation timed out after 120 seconds")
+      }, 120000) // 120s timeout for complex Hindi/CJK documents
 
       // Construct the payload for our local service, ensuring images are included
       // Only include images that have valid base64 data
@@ -267,7 +293,14 @@ export function EditorContent({
       toast.success("PDF generated successfully!")
     } catch (error) {
       console.error("Error generating PDF:", error)
-      const message = error instanceof Error ? error.message : "Unknown error"
+      let message = "Unknown error"
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          message = "PDF generation timed out. The document may be too complex. Try clicking Recompile."
+        } else {
+          message = error.message
+        }
+      }
       toast.error(`Failed to generate PDF: ${message}`)
       setPdfUrl(null)
     } finally {

@@ -7,12 +7,9 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
 
 const XELATEX_LANGUAGES: Record<string, { compiler: string; preamble: string }> = {
   hindi: {
-    compiler: 'xelatex',
+    compiler: 'lualatex',
     preamble: `\\usepackage{fontspec}
-\\setmainfont{FreeSerif}
-\\newfontfamily\\hindifont[Script=Devanagari]{Noto Sans Devanagari}
-\\usepackage{ucharclasses}
-\\setTransitionsForDevanagari{\\hindifont}{\\normalfont}`
+\\setmainfont{Noto Sans Devanagari}`
   },
   chinese: {
     compiler: 'xelatex',
@@ -36,12 +33,9 @@ const XELATEX_LANGUAGES: Record<string, { compiler: string; preamble: string }> 
 \\setCJKmainfont{Noto Sans CJK KR}`
   },
   arabic: {
-    compiler: 'xelatex',
+    compiler: 'lualatex',
     preamble: `\\usepackage{fontspec}
-\\setmainfont{FreeSerif}
-\\newfontfamily\\arabicfont[Script=Arabic]{Noto Sans Arabic}
-\\usepackage{ucharclasses}
-\\setTransitionsForArabic{\\arabicfont}{\\normalfont}`
+\\setmainfont{Noto Sans Arabic}`
   }
 }
 
@@ -59,17 +53,34 @@ function cleanHindiLatex(latex: string): string {
 function generateXeLaTeXDocument(content: string, language: string): string {
   const langConfig = XELATEX_LANGUAGES[language]
   
+  // Remove any existing font/language configuration to avoid duplicates
+  let cleanContent = content
+    .replace(/% Font configuration for \w+\n/g, '')
+    .replace(/\\ifdefined\\hindifont[\s\S]*?\\fi\n?/g, '')
+    .replace(/\\providecommand\{\\hindifont\}\{\}\n?/g, '')
+    .replace(/\\renewcommand\{\\hindifont\}[^\n]*\n?/g, '')
+    .replace(/\\newfontfamily\\hindifont[^\n]*\n?/g, '')
+    .replace(/\\setTransitionsForDevanagari[^\n]*\n?/g, '')
+    .replace(/\\newfontfamily\\arabicfont[^\n]*\n?/g, '')
+    .replace(/\\setTransitionsForArabic[^\n]*\n?/g, '')
+    .replace(/\\usepackage\{ucharclasses\}\n?/g, '')
+    .replace(/\\usepackage\{fontspec\}\n?/g, '')
+    .replace(/\\usepackage\{polyglossia\}\n?/g, '')
+    .replace(/\\usepackage\[[^\]]*\]\{babel\}\n?/g, '')
+    .replace(/\\setmainlanguage\{[^}]+\}\n?/g, '')
+    .replace(/\\setmainfont(\[[^\]]*\])?\{[^}]+\}\n?/g, '')
+  
   // Check if document already has proper structure
-  const hasDocumentClass = content.includes('\\documentclass')
-  const hasBeginDocument = content.includes('\\begin{document}')
+  const hasDocumentClass = cleanContent.includes('\\documentclass')
+  const hasBeginDocument = cleanContent.includes('\\begin{document}')
   
   // Check for incompatible document classes (IEEEtran doesn't work well with XeLaTeX)
-  const isIEEE = content.includes('IEEEtran') || content.includes('\\IEEEauthorblock')
+  const isIEEE = cleanContent.includes('IEEEtran') || cleanContent.includes('\\IEEEauthorblock')
   
   if (isIEEE) {
     // For IEEE documents, we need to convert to a simpler format
     // Extract the body content
-    const bodyMatch = content.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
+    const bodyMatch = cleanContent.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
     let body = bodyMatch ? bodyMatch[1].trim() : content
     
     // Remove IEEE-specific commands and replace with simpler alternatives
@@ -101,9 +112,9 @@ ${body}
   
   if (hasDocumentClass && hasBeginDocument) {
     // Insert our preamble after documentclass but before begin{document}
-    const beginDocIndex = content.indexOf('\\begin{document}')
-    const preamblePart = content.substring(0, beginDocIndex)
-    const documentPart = content.substring(beginDocIndex)
+    const beginDocIndex = cleanContent.indexOf('\\begin{document}')
+    const preamblePart = cleanContent.substring(0, beginDocIndex)
+    const documentPart = cleanContent.substring(beginDocIndex)
     
     // Add fontspec and ucharclasses after any existing usepackage statements
     const fontPreamble = `
@@ -114,8 +125,8 @@ ${langConfig.preamble}
   }
   
   // Fallback: extract body and create new document
-  const bodyMatch = content.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
-  const body = bodyMatch ? bodyMatch[1].trim() : content
+  const bodyMatch = cleanContent.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
+  const body = bodyMatch ? bodyMatch[1].trim() : cleanContent
   
   return `\\documentclass[12pt]{article}
 \\usepackage[margin=1in]{geometry}
@@ -134,30 +145,41 @@ async function translateLatexContent(latexContent: string, targetLanguage: strin
 
 CRITICAL RULES - FOLLOW EXACTLY:
 
-1. KEEP UNCHANGED (do NOT translate these):
-   - ALL LaTeX commands (\\section, \\title, \\author, \\begin, \\end, etc.)
+1. KEEP LaTeX COMMAND SYNTAX UNCHANGED but TRANSLATE TEXT INSIDE:
+   - Keep command names like \\section, \\title, \\author, \\textbf, etc.
+   - BUT translate the TEXT CONTENT inside the braces
+   - Example: \\title{Smart Smog Mitigation} → \\title{स्मार्ट धुंध शमन}
+   - Example: \\section{Introduction} → \\section{परिचय}
+   - Example: \\textbf{Abstract} → \\textbf{सारांश}
+
+2. DO NOT TRANSLATE (keep exactly as-is):
    - Email addresses (e.g., john@example.com)
    - URLs and web addresses
    - File paths and filenames
-   - Author names (e.g., "Alex Rivers" stays as "Alex Rivers")
-   - Institution names in English
-   - Technical abbreviations (AI, ML, CNN, LSTM, PM2.5, TCN, etc.)
+   - Author names (e.g., "Alex Rivers" stays as "Alex Rivers")  
+   - Institution names
+   - Technical abbreviations (AI, ML, CNN, LSTM, PM2.5, TCN, IoT, etc.)
    - Mathematical formulas and symbols
    - Numbers and dates
    - Variable names and code
+   - Package names and LaTeX options
 
-2. TRANSLATE TO ${targetLanguage}:
-   - Section headings (translate the text, keep the command)
+3. TRANSLATE TO ${targetLanguage}:
+   - Title text (inside \\title{})
+   - Section headings (inside \\section{}, \\subsection{}, etc.)
    - Paragraph content
    - Abstract text
-   - Descriptive text
+   - All descriptive/narrative text
+   - Figure captions
+   - Table captions
 
-3. LANGUAGE FORMAT:
+4. LANGUAGE FORMAT:
    - For Hindi: Use ONLY Devanagari script (हिंदी), NOT romanized Hindi
-   - For Chinese: Use simplified Chinese characters
-   - For Arabic: Use Arabic script
+   - For Chinese: Use simplified Chinese characters  
+   - For Arabic: Use Arabic script (right-to-left)
+   - For Japanese: Use appropriate Kanji/Hiragana/Katakana
 
-4. DO NOT:
+5. DO NOT:
    - Add any new packages
    - Change document structure
    - Add comments

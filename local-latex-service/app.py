@@ -191,6 +191,8 @@ def compile_latex():
                     ],
                     capture_output=True,
                     text=True,
+                    encoding='utf-8',
+                    errors='replace',
                     timeout=COMPILE_TIMEOUT,
                     cwd=work_dir
                 )
