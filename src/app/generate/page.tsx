@@ -35,40 +35,6 @@ export default function GeneratePage() {
   const [documentId, setDocumentId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null)
-<<<<<<< Updated upstream
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null)
-  const [isLoadingPdf, setIsLoadingPdf] = useState(false)
-  const [pdfError, setPdfError] = useState<string | null>(null)
-
-  // Fetch PDF when documentId is set
-  useEffect(() => {
-    if (documentId && generated) {
-      fetchPdf(documentId)
-    }
-  }, [documentId, generated])
-
-  const fetchPdf = async (docId: string) => {
-    setIsLoadingPdf(true)
-    setPdfError(null)
-    try {
-      const response = await fetch(`/api/documents/${docId}/pdf`)
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.error || 'Failed to compile PDF')
-      }
-      const blob = await response.blob()
-      const url = URL.createObjectURL(blob)
-      setPdfUrl(url)
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load PDF'
-      setPdfError(errorMessage)
-      console.error('PDF fetch error:', err)
-    } finally {
-      setIsLoadingPdf(false)
-    }
-  }
-=======
->>>>>>> Stashed changes
 
   const handleGenerate = async () => {
     if (!description.trim()) {

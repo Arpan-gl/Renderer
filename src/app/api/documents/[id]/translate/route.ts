@@ -127,7 +127,8 @@ ${body}
 }
 
 async function translateLatexContent(latexContent: string, targetLanguage: string): Promise<string> {
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+  // Use gemini-2.0-flash-exp which is available in the Gemini API
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' })
   
   const prompt = `You are a LaTeX document translator. Translate the following LaTeX document to ${targetLanguage}.
 
@@ -178,34 +179,44 @@ ${latexContent}`
 
 async function compileWithLocalService(latex: string, compiler: string = 'xelatex'): Promise<{ success: boolean; pdf?: Buffer; error?: string }> {
   try {
-    console.log('[Translation] Compiling with local service using', compiler)
+    console.log(`[Translation] Compiling with local service on port 8080 using ${compiler}`)
     
-    const response = await fetch('http://localhost:8002/compile', {
+    // The local service at port 8080 uses 'latex' key and auto-detects the compiler
+    // It returns the PDF directly as application/pdf
+    const response = await fetch('http://localhost:8080/compile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: latex, compiler: compiler }),
+      body: JSON.stringify({ 
+        latex: latex,
+        compiler: compiler,
+        images: [] // No images for translation
+      }),
     })
     
-    if (response.ok) {
-      const data = await response.json()
-      if (data.success && data.pdf) {
-        // PDF is base64 encoded in the response
-        const pdfBuffer = Buffer.from(data.pdf, 'base64')
-        console.log('[Translation] Local compilation successful, PDF size:', pdfBuffer.length)
-        return { success: true, pdf: pdfBuffer }
-      } else if (data.error) {
-        console.error('[Translation] Local compilation error:', data.error.substring(0, 500))
-        return { success: false, error: data.error }
-      }
+    const contentType = response.headers.get('content-type')
+    
+    if (response.ok && contentType && contentType.includes('application/pdf')) {
+      const arrayBuffer = await response.arrayBuffer()
+      const pdfBuffer = Buffer.from(arrayBuffer)
+      console.log('[Translation] Compilation successful, PDF size:', pdfBuffer.length)
+      return { success: true, pdf: pdfBuffer }
     }
     
-    const errorText = await response.text()
-    console.error('[Translation] Local compilation failed:', errorText.substring(0, 500))
-    return { success: false, error: errorText }
+    // If not PDF, it's an error response in JSON
+    let errorDetails = 'Unknown compilation error'
+    try {
+      const errorData = await response.json()
+      errorDetails = errorData.details || errorData.error || JSON.stringify(errorData)
+    } catch {
+      errorDetails = await response.text()
+    }
+    
+    console.error('[Translation] Compilation failed:', errorDetails.substring(0, 500))
+    return { success: false, error: errorDetails }
     
   } catch (error) {
     console.error('[Translation] Local service error:', error)
-    return { success: false, error: String(error) }
+    return { success: false, error: `Local service unavailable: ${String(error)}` }
   }
 }
 
@@ -269,8 +280,17 @@ export async function POST(
       return NextResponse.json({ error: 'User not found in database' }, { status: 401 })
     }
 
-    console.log('[Translation] Translating with Gemini 2.0 Flash...')
-    let translatedLatex = await translateLatexContent(latexContent, targetLanguage)
+    console.log('[Translation] Translating with Gemini...')
+    let translatedLatex: string
+    try {
+      translatedLatex = await translateLatexContent(latexContent, targetLanguage)
+    } catch (geminiError) {
+      console.error('[Translation] Gemini API error:', geminiError)
+      return NextResponse.json(
+        { error: 'Translation failed - AI service error', details: String(geminiError) },
+        { status: 500 }
+      )
+    }
     
     const langLower = targetLanguage.toLowerCase()
     const langConfig = XELATEX_LANGUAGES[langLower]
@@ -291,6 +311,10 @@ export async function POST(
 
     console.log('[Translation] Final LaTeX preview:', finalLatex.substring(0, 500))
 
+    // Try to compile PDF, but don't fail if compilation doesn't work
+    // The editor will compile the PDF when the document is opened
+    let pdfBase64: string | undefined
+    
     let compilationResult = await compileWithLocalService(finalLatex, compiler)
     
     if (!compilationResult.success && !langConfig) {
@@ -298,14 +322,13 @@ export async function POST(
       compilationResult = await compileWithExternalService(finalLatex)
     }
     
-    if (!compilationResult.success || !compilationResult.pdf) {
-      return NextResponse.json(
-        { error: 'Failed to compile translated document', details: compilationResult.error },
-        { status: 500 }
-      )
+    if (compilationResult.success && compilationResult.pdf) {
+      pdfBase64 = Buffer.from(compilationResult.pdf).toString('base64')
+      console.log('[Translation] PDF compiled successfully')
+    } else {
+      console.log('[Translation] PDF compilation failed, document will be created without pre-compiled PDF')
+      console.log('[Translation] Compilation error:', compilationResult.error?.substring(0, 200))
     }
-
-    const pdfBase64 = Buffer.from(compilationResult.pdf).toString('base64')
     
     const newDocument = await createDocument({
       title: `${document.title} (${targetLanguage})`,
@@ -314,7 +337,7 @@ export async function POST(
       prompt: `Translated from document ${id} to ${targetLanguage}`,
       userId: user.dbUser.id,
       metadata: {
-        pdfData: pdfBase64,
+        ...(pdfBase64 && { pdfData: pdfBase64 }),
         sourceDocumentId: id,
         targetLanguage: targetLanguage,
       },
@@ -326,7 +349,7 @@ export async function POST(
       success: true,
       documentId: newDocument.id,
       translatedDocument: { id: newDocument.id },
-      pdfBase64: pdfBase64,
+      ...(pdfBase64 && { pdfBase64: pdfBase64 }),
       message: `Document translated to ${targetLanguage}`,
     })
     

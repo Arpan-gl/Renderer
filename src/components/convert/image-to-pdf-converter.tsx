@@ -9,11 +9,8 @@ import { Image as ImageIcon, Upload, Loader2, AlertCircle, CheckCircle2, ArrowRi
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-<<<<<<< Updated upstream
-=======
 
 type QualityMode = 'quality' | 'fast'
->>>>>>> Stashed changes
 
 interface ImagePreview {
   url: string

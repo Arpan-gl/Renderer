@@ -4,12 +4,35 @@ import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import { FileText, Download, RefreshCw, Code, Send, Loader2, MessageSquare, ArrowLeft, Eye } from "lucide-react"
+import { FileText, Download, RefreshCw, Code, Send, Loader2, MessageSquare, ArrowLeft, Eye, Languages, ChevronDown, ZoomIn, ZoomOut, ChevronLeft, ChevronRight } from "lucide-react"
 import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { toast } from "sonner"
 import { PDFViewerWithLogo } from "@/components/editor/pdf-logo-viewer"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useRouter } from "next/navigation"
+
+// Supported languages for translation
+const SUPPORTED_LANGUAGES = [
+  { code: 'english', label: 'English' },
+  { code: 'hindi', label: 'हिंदी (Hindi)' },
+  { code: 'spanish', label: 'Español (Spanish)' },
+  { code: 'french', label: 'Français (French)' },
+  { code: 'german', label: 'Deutsch (German)' },
+  { code: 'chinese', label: '中文 (Chinese)' },
+  { code: 'japanese', label: '日本語 (Japanese)' },
+  { code: 'korean', label: '한국어 (Korean)' },
+  { code: 'arabic', label: 'العربية (Arabic)' },
+  { code: 'portuguese', label: 'Português (Portuguese)' },
+  { code: 'russian', label: 'Русский (Russian)' },
+  { code: 'italian', label: 'Italiano (Italian)' },
+] as const
 
 interface Message {
   id: string
@@ -61,12 +84,14 @@ interface EditorContentProps {
 }
 
 export function EditorContent({
-  document,
+  document: initialDocument,
   onRecompile,
   onDownload,
   isRecompiling,
   isDownloading
 }: EditorContentProps) {
+  const router = useRouter()
+  const [document, setDocument] = useState<Document>(initialDocument)
   const [viewMode, setViewMode] = useState<'preview' | 'source'>('preview')
   const [showLatex, setShowLatex] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
@@ -75,8 +100,15 @@ export function EditorContent({
   const [parsed, setParsed] = useState<ParsedDocument | null>(null)
   const [pdfUrl, setPdfUrl] = useState<string | null>(null)
   const [pdfLoading, setPdfLoading] = useState(false)
+  const [isTranslating, setIsTranslating] = useState(false)
+  const [pdfScale, setPdfScale] = useState(1.0)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // Keep document state in sync with prop changes
+  useEffect(() => {
+    setDocument(initialDocument)
+  }, [initialDocument])
 
   const examplePrompts = [
     "Make this document more concise",
@@ -88,6 +120,47 @@ export function EditorContent({
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  // Translation handler - creates a new document with translated content
+  const handleTranslate = async (targetLanguage: string) => {
+    if (!document?.id || !document?.latexContent) {
+      toast.error("No document to translate")
+      return
+    }
+
+    setIsTranslating(true)
+    const toastId = toast.loading(`Translating to ${targetLanguage}...`)
+
+    try {
+      const response = await fetch(`/api/documents/${document.id}/translate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetLanguage })
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Translation failed')
+      }
+
+      const data = await response.json()
+
+      toast.dismiss(toastId)
+      toast.success(`Document translated to ${targetLanguage}! Opening new document...`)
+
+      // Navigate to the new translated document
+      if (data.documentId) {
+        router.push(`/editor/${data.documentId}`)
+      }
+    } catch (error) {
+      toast.dismiss(toastId)
+      const message = error instanceof Error ? error.message : 'Translation failed'
+      toast.error(message)
+      console.error('[Translation] Error:', error)
+    } finally {
+      setIsTranslating(false)
+    }
+  }
 
   const parseLatex = (content: string) => {
     try {
@@ -136,7 +209,7 @@ export function EditorContent({
         hasVisualElements: !!document.metadata?.visualElements,
         visualElementsCount: document.metadata?.visualElements?.length || 0,
         hasEmbeddedImages: document.metadata?.hasEmbeddedImages,
-        firstElementHasBase64: document.metadata?.visualElements?.[0]?.base64?.length > 0 ? 'yes' : 'no'
+        firstElementHasBase64: (document.metadata?.visualElements?.[0]?.base64?.length ?? 0) > 0 ? 'yes' : 'no'
       }));
       
       const validImages = (document.metadata?.visualElements || [])
@@ -210,7 +283,7 @@ export function EditorContent({
   }, [document])
 
   const handleSend = async () => {
-    if (!input.trim()) return
+    if (!input.trim() || !document?.id) return
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -220,47 +293,69 @@ export function EditorContent({
     }
 
     setMessages(prev => [...prev, userMessage])
+    const instruction = input
     setInput("")
     setIsProcessing(true)
 
     try {
-      // Build messages array for the API (include context in system message)
-      const apiMessages = [
-        {
-          role: 'system' as const,
-          content: `You are an expert document editor assistant. The user has a document with the following content (LaTeX format, first 3000 chars):\n\n${document.latexContent.substring(0, 3000)}\n\nHelp the user with their document editing requests. Provide specific, actionable suggestions.`
-        },
-        ...messages.map(m => ({ role: m.role, content: m.content })),
-        { role: 'user' as const, content: input }
-      ];
-
-      const response = await fetch('/api/chat', {
+      // Call the edit API to actually modify the document
+      const response = await fetch(`/api/documents/${document.id}/edit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: apiMessages,
-          temperature: 0.7
+          instruction: instruction,
+          chatHistory: messages.map(m => ({ role: m.role, content: m.content }))
         })
       })
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to send message');
+        const errorData = await response.json()
+        
+        // Handle specific error codes
+        if (errorData.code === 'INSUFFICIENT_CREDITS') {
+          throw new Error(`Insufficient credits. You have ${errorData.credits} credits, but editing requires 2.`)
+        }
+        
+        throw new Error(errorData.error || 'Failed to edit document')
       }
 
       const data = await response.json()
 
-      const assistantMessage: Message = {
+      if (data.success && data.document) {
+        // Update local document state - this triggers PDF regeneration via useEffect
+        setDocument(data.document)
+        
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: `✅ Document updated successfully!\n\n${data.message || 'Your changes have been applied.'}\n\nRemaining credits: ${data.credits}`,
+          timestamp: new Date()
+        }
+        setMessages(prev => [...prev, assistantMessage])
+        toast.success('Document updated!')
+      } else if (data.message) {
+        // AI couldn't make the edit but provided feedback
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: data.message,
+          timestamp: new Date()
+        }
+        setMessages(prev => [...prev, assistantMessage])
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to edit document'
+      toast.error(errorMessage)
+      console.error('Error:', error)
+      
+      // Add error message to chat
+      const errorAssistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: data.message?.content || data.response || 'Unable to process request',
+        content: `❌ ${errorMessage}`,
         timestamp: new Date()
       }
-
-      setMessages(prev => [...prev, assistantMessage])
-    } catch (error) {
-      toast.error('Failed to send message')
-      console.error('Error:', error)
+      setMessages(prev => [...prev, errorAssistantMessage])
     } finally {
       setIsProcessing(false)
     }
@@ -292,6 +387,36 @@ export function EditorContent({
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {/* Translation Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isTranslating}
+                    title="Translate document (creates new document)"
+                  >
+                    {isTranslating ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Languages className="w-4 h-4 mr-2" />
+                    )}
+                    Translate
+                    <ChevronDown className="w-3 h-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="max-h-[400px] overflow-y-auto">
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <DropdownMenuItem
+                      key={lang.code}
+                      onClick={() => handleTranslate(lang.code)}
+                      disabled={isTranslating}
+                    >
+                      {lang.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               <div className="flex gap-1 bg-muted rounded-lg p-0.5">
                 <Button
                   variant={viewMode === 'preview' ? 'default' : 'ghost'}
@@ -401,16 +526,53 @@ export function EditorContent({
             </div>
           ) : (
             <div className="h-full overflow-auto bg-muted/20 flex flex-col">
+              {/* PDF Zoom Controls */}
+              {pdfUrl && !pdfLoading && (
+                <div className="flex items-center justify-center gap-2 p-2 bg-card/50 backdrop-blur-sm border-b">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPdfScale(s => Math.max(0.5, s - 0.1))}
+                    disabled={pdfScale <= 0.5}
+                    title="Zoom out"
+                  >
+                    <ZoomOut className="w-4 h-4" />
+                  </Button>
+                  <span className="text-sm font-medium min-w-[60px] text-center">
+                    {Math.round(pdfScale * 100)}%
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPdfScale(s => Math.min(2.0, s + 0.1))}
+                    disabled={pdfScale >= 2.0}
+                    title="Zoom in"
+                  >
+                    <ZoomIn className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setPdfScale(1.0)}
+                    className="ml-2"
+                    title="Reset zoom"
+                  >
+                    Reset
+                  </Button>
+                </div>
+              )}
               {pdfLoading ? (
                 <div className="flex flex-col items-center justify-center h-full gap-3">
                   <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                   <p className="text-muted-foreground text-sm">Compiling PDF from LaTeX...</p>
                 </div>
               ) : pdfUrl && document ? (
-                <PDFViewerWithLogo
-                  pdfUrl={pdfUrl}
-                  documentTitle={document.title}
-                />
+                <div className="flex-1 overflow-auto" style={{ transform: `scale(${pdfScale})`, transformOrigin: 'top center' }}>
+                  <PDFViewerWithLogo
+                    pdfUrl={pdfUrl}
+                    documentTitle={document.title}
+                  />
+                </div>
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
                   <p>No PDF preview available</p>
@@ -426,10 +588,10 @@ export function EditorContent({
           <CardHeader className="border-b">
             <CardTitle className="flex items-center gap-2">
               <MessageSquare className="w-5 h-5" />
-              Chat Editor
+              AI Editor
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
-              Describe the changes you want to make
+              Describe changes and they&apos;ll be applied automatically
             </p>
           </CardHeader>
 
@@ -442,8 +604,8 @@ export function EditorContent({
               <div className="space-y-4">
                 <div className="text-center text-sm text-muted-foreground mb-6">
                   <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                  <p className="font-medium mb-2">Start editing by chatting</p>
-                  <p>Try one of these example prompts:</p>
+                  <p className="font-medium mb-2">AI-Powered Document Editing</p>
+                  <p>Your instructions will be applied directly to the document:</p>
                 </div>
                 <div className="grid grid-cols-1 gap-2">
                   {examplePrompts.map((prompt, index) => (
@@ -508,7 +670,7 @@ export function EditorContent({
                     handleSend()
                   }
                 }}
-                placeholder="Describe the changes you want to make..."
+                placeholder="Describe your edit (e.g., 'Add a conclusion section')..."
                 className="min-h-[80px] resize-none"
               />
               <Button
