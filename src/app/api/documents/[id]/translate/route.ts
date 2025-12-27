@@ -7,9 +7,12 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
 
 const XELATEX_LANGUAGES: Record<string, { compiler: string; preamble: string }> = {
   hindi: {
-    compiler: 'lualatex',
+    compiler: 'xelatex',
     preamble: `\\usepackage{fontspec}
-\\setmainfont{Noto Sans Devanagari}`
+\\setmainfont{FreeSerif}
+\\newfontfamily\\hindifont[Script=Devanagari]{Noto Sans Devanagari}
+\\usepackage{ucharclasses}
+\\setTransitionsForDevanagari{\\hindifont}{\\normalfont}`
   },
   chinese: {
     compiler: 'xelatex',
@@ -33,9 +36,12 @@ const XELATEX_LANGUAGES: Record<string, { compiler: string; preamble: string }> 
 \\setCJKmainfont{Noto Sans CJK KR}`
   },
   arabic: {
-    compiler: 'lualatex',
+    compiler: 'xelatex',
     preamble: `\\usepackage{fontspec}
-\\setmainfont{Noto Sans Arabic}`
+\\setmainfont{FreeSerif}
+\\newfontfamily\\arabicfont[Script=Arabic]{Noto Sans Arabic}
+\\usepackage{ucharclasses}
+\\setTransitionsForArabic{\\arabicfont}{\\normalfont}`
   }
 }
 
@@ -53,34 +59,17 @@ function cleanHindiLatex(latex: string): string {
 function generateXeLaTeXDocument(content: string, language: string): string {
   const langConfig = XELATEX_LANGUAGES[language]
   
-  // Remove any existing font/language configuration to avoid duplicates
-  let cleanContent = content
-    .replace(/% Font configuration for \w+\n/g, '')
-    .replace(/\\ifdefined\\hindifont[\s\S]*?\\fi\n?/g, '')
-    .replace(/\\providecommand\{\\hindifont\}\{\}\n?/g, '')
-    .replace(/\\renewcommand\{\\hindifont\}[^\n]*\n?/g, '')
-    .replace(/\\newfontfamily\\hindifont[^\n]*\n?/g, '')
-    .replace(/\\setTransitionsForDevanagari[^\n]*\n?/g, '')
-    .replace(/\\newfontfamily\\arabicfont[^\n]*\n?/g, '')
-    .replace(/\\setTransitionsForArabic[^\n]*\n?/g, '')
-    .replace(/\\usepackage\{ucharclasses\}\n?/g, '')
-    .replace(/\\usepackage\{fontspec\}\n?/g, '')
-    .replace(/\\usepackage\{polyglossia\}\n?/g, '')
-    .replace(/\\usepackage\[[^\]]*\]\{babel\}\n?/g, '')
-    .replace(/\\setmainlanguage\{[^}]+\}\n?/g, '')
-    .replace(/\\setmainfont(\[[^\]]*\])?\{[^}]+\}\n?/g, '')
-  
   // Check if document already has proper structure
-  const hasDocumentClass = cleanContent.includes('\\documentclass')
-  const hasBeginDocument = cleanContent.includes('\\begin{document}')
+  const hasDocumentClass = content.includes('\\documentclass')
+  const hasBeginDocument = content.includes('\\begin{document}')
   
   // Check for incompatible document classes (IEEEtran doesn't work well with XeLaTeX)
-  const isIEEE = cleanContent.includes('IEEEtran') || cleanContent.includes('\\IEEEauthorblock')
+  const isIEEE = content.includes('IEEEtran') || content.includes('\\IEEEauthorblock')
   
   if (isIEEE) {
     // For IEEE documents, we need to convert to a simpler format
     // Extract the body content
-    const bodyMatch = cleanContent.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
+    const bodyMatch = content.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
     let body = bodyMatch ? bodyMatch[1].trim() : content
     
     // Remove IEEE-specific commands and replace with simpler alternatives
@@ -112,9 +101,9 @@ ${body}
   
   if (hasDocumentClass && hasBeginDocument) {
     // Insert our preamble after documentclass but before begin{document}
-    const beginDocIndex = cleanContent.indexOf('\\begin{document}')
-    const preamblePart = cleanContent.substring(0, beginDocIndex)
-    const documentPart = cleanContent.substring(beginDocIndex)
+    const beginDocIndex = content.indexOf('\\begin{document}')
+    const preamblePart = content.substring(0, beginDocIndex)
+    const documentPart = content.substring(beginDocIndex)
     
     // Add fontspec and ucharclasses after any existing usepackage statements
     const fontPreamble = `
@@ -125,8 +114,8 @@ ${langConfig.preamble}
   }
   
   // Fallback: extract body and create new document
-  const bodyMatch = cleanContent.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
-  const body = bodyMatch ? bodyMatch[1].trim() : cleanContent
+  const bodyMatch = content.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)
+  const body = bodyMatch ? bodyMatch[1].trim() : content
   
   return `\\documentclass[12pt]{article}
 \\usepackage[margin=1in]{geometry}
@@ -145,45 +134,38 @@ async function translateLatexContent(latexContent: string, targetLanguage: strin
 
 CRITICAL RULES - FOLLOW EXACTLY:
 
-1. KEEP LaTeX COMMAND SYNTAX UNCHANGED but TRANSLATE TEXT INSIDE:
-   - Keep command names like \\section, \\title, \\author, \\textbf, etc.
-   - BUT translate the TEXT CONTENT inside the braces
-   - Example: \\title{Smart Smog Mitigation} → \\title{स्मार्ट धुंध शमन}
-   - Example: \\section{Introduction} → \\section{परिचय}
-   - Example: \\textbf{Abstract} → \\textbf{सारांश}
-
-2. DO NOT TRANSLATE (keep exactly as-is):
+1. KEEP UNCHANGED (do NOT translate these):
+   - ALL LaTeX commands (\\section, \\title, \\author, \\begin, \\end, etc.)
+   - ALL \\includegraphics commands and their parameters - KEEP EXACTLY AS IS
+   - ALL \\begin{textblock} and \\end{textblock} commands - KEEP EXACTLY AS IS
+   - ALL file references like element_0.png, element_1.png, etc.
    - Email addresses (e.g., john@example.com)
    - URLs and web addresses
    - File paths and filenames
-   - Author names (e.g., "Alex Rivers" stays as "Alex Rivers")  
-   - Institution names
-   - Technical abbreviations (AI, ML, CNN, LSTM, PM2.5, TCN, IoT, etc.)
+   - Author names (e.g., "Alex Rivers" stays as "Alex Rivers")
+   - Institution names in English
+   - Technical abbreviations (AI, ML, CNN, LSTM, PM2.5, TCN, etc.)
    - Mathematical formulas and symbols
    - Numbers and dates
    - Variable names and code
-   - Package names and LaTeX options
 
-3. TRANSLATE TO ${targetLanguage}:
-   - Title text (inside \\title{})
-   - Section headings (inside \\section{}, \\subsection{}, etc.)
+2. TRANSLATE TO ${targetLanguage}:
+   - Section headings (translate the text, keep the command)
    - Paragraph content
    - Abstract text
-   - All descriptive/narrative text
-   - Figure captions
-   - Table captions
+   - Descriptive text
 
-4. LANGUAGE FORMAT:
+3. LANGUAGE FORMAT:
    - For Hindi: Use ONLY Devanagari script (हिंदी), NOT romanized Hindi
-   - For Chinese: Use simplified Chinese characters  
-   - For Arabic: Use Arabic script (right-to-left)
-   - For Japanese: Use appropriate Kanji/Hiragana/Katakana
+   - For Chinese: Use simplified Chinese characters
+   - For Arabic: Use Arabic script
 
-5. DO NOT:
+4. DO NOT:
    - Add any new packages
    - Change document structure
    - Add comments
    - Wrap output in code blocks
+   - Modify or remove \\includegraphics commands
 
 Return ONLY the translated LaTeX document:
 ${latexContent}`
@@ -199,9 +181,20 @@ ${latexContent}`
   return translatedContent.trim()
 }
 
-async function compileWithLocalService(latex: string, compiler: string = 'xelatex'): Promise<{ success: boolean; pdf?: Buffer; error?: string }> {
+async function compileWithLocalService(latex: string, compiler: string = 'xelatex', visualElements?: Array<{index: number; base64: string; mimeType?: string}>): Promise<{ success: boolean; pdf?: Buffer; error?: string }> {
   try {
     console.log(`[Translation] Compiling with local service on port 8080 using ${compiler}`)
+    
+    // Prepare images from visual elements if provided
+    const images = (visualElements || [])
+      .filter(el => el.base64 && el.base64.length > 0)
+      .map(el => ({
+        filename: `element_${el.index}.png`,
+        base64: el.base64,
+        mimeType: el.mimeType || 'image/png'
+      }));
+    
+    console.log(`[Translation] Sending ${images.length} images to compiler`);
     
     // The local service at port 8080 uses 'latex' key and auto-detects the compiler
     // It returns the PDF directly as application/pdf
@@ -211,7 +204,7 @@ async function compileWithLocalService(latex: string, compiler: string = 'xelate
       body: JSON.stringify({ 
         latex: latex,
         compiler: compiler,
-        images: [] // No images for translation
+        images: images
       }),
     })
     
@@ -337,7 +330,9 @@ export async function POST(
     // The editor will compile the PDF when the document is opened
     let pdfBase64: string | undefined
     
-    let compilationResult = await compileWithLocalService(finalLatex, compiler)
+    // Pass visual elements to the compiler if they exist (for image-to-PDF translations)
+    const visualElements = document.metadata?.visualElements;
+    let compilationResult = await compileWithLocalService(finalLatex, compiler, visualElements)
     
     if (!compilationResult.success && !langConfig) {
       console.log('[Translation] Trying external service...')
@@ -362,6 +357,11 @@ export async function POST(
         ...(pdfBase64 && { pdfData: pdfBase64 }),
         sourceDocumentId: id,
         targetLanguage: targetLanguage,
+        // Carry over visual elements from source document for image-to-PDF translations
+        ...(document.metadata?.visualElements && { visualElements: document.metadata.visualElements }),
+        ...(document.metadata?.hasEmbeddedImages && { hasEmbeddedImages: document.metadata.hasEmbeddedImages }),
+        ...(document.metadata?.sourceImageWidth && { sourceImageWidth: document.metadata.sourceImageWidth }),
+        ...(document.metadata?.sourceImageHeight && { sourceImageHeight: document.metadata.sourceImageHeight }),
       },
     })
 

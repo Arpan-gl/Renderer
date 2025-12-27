@@ -86,45 +86,39 @@ export default function EditorPage({ params }: { params: Promise<{ documentId: s
     toast.info("Compiling PDF...")
     
     try {
-      // Check if document has embedded visual elements (from image-to-PDF conversion)
-      const hasVisualElements = document.metadata?.hasEmbeddedImages && 
-        document.metadata?.visualElements && 
-        document.metadata.visualElements.length > 0;
+      // Get valid images from visual elements
+      const validImages = (document.metadata?.visualElements || [])
+        .filter(el => el.base64 && el.base64.length > 0)
+        .map(el => ({
+          filename: `element_${el.index}.png`,
+          base64: el.base64
+        }));
       
-      let response;
-      
-      if (hasVisualElements) {
-        // Use our compile-with-images API for documents with visual elements
-        response = await fetch("/api/compile-with-images", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            latex: document.latexContent,
-            documentId: document.id,
-            visualElements: document.metadata?.visualElements,
-            sourceImageWidth: document.metadata?.sourceImageWidth,
-            sourceImageHeight: document.metadata?.sourceImageHeight,
-            useLocalCompiler: true,
-          })
-        })
-      } else {
-        // Use our local LaTeX compilation service for all documents
-        console.log('Using local LaTeX compiler for download...');
-
-        const payload = {
-          latex: document.latexContent,
-          images: document.metadata?.visualElements?.map(el => ({
-            filename: `element_${el.index}.png`,
-            base64: el.base64
-          })) || []
-        };
-
-        response = await fetch("http://localhost:8080/compile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+      // Clean up LaTeX if there are no images but the LaTeX references them
+      let latexToCompile = document.latexContent;
+      if (validImages.length === 0) {
+        // Remove \includegraphics commands for element_N.png files
+        latexToCompile = latexToCompile.replace(/\\includegraphics\[[^\]]*\]\{element_\d+\.png\}/g, '% [Image removed - no source data]');
+        // Remove textblock environments that contain includegraphics
+        latexToCompile = latexToCompile.replace(/\\begin\{textblock\*?\}[^]*?\\includegraphics[^]*?\\end\{textblock\*?\}/g, '');
+        // Clean up multiple empty lines
+        latexToCompile = latexToCompile.replace(/\n\s*\n\s*\n/g, '\n\n');
+        console.log('[download] Cleaned up image references from LaTeX (no valid images)');
       }
+      
+      // Always use the local LaTeX compiler
+      console.log(`[download] Compiling with local service, ${validImages.length} images`);
+      
+      const payload = {
+        latex: latexToCompile,
+        images: validImages
+      };
+
+      const response = await fetch("http://localhost:8080/compile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
       
       if (!response.ok) {
         let errorDetails = "Unknown compilation error";

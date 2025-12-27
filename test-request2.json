@@ -1,0 +1,3 @@
+{
+    "latex": "\\documentclass{article}\n\\begin{document}\n\\section{Currency Test}\nThe price is ₹500 Indian Rupees.\n\nOther currencies: €100 (Euro), £50 (Pound), ¥200 (Yen)\n\\end{document}"
+}

@@ -248,8 +248,20 @@ export function EditorContent({
       
       console.log(`[editor] Sending ${validImages.length} valid images to compiler`);
       
+      // Clean up LaTeX if there are no images but the LaTeX references them
+      let latexToCompile = document.latexContent;
+      if (validImages.length === 0) {
+        // Remove \includegraphics commands for element_N.png files
+        latexToCompile = latexToCompile.replace(/\\includegraphics\[[^\]]*\]\{element_\d+\.png\}/g, '% [Image removed - no source data]');
+        // Remove textblock environments that contain includegraphics
+        latexToCompile = latexToCompile.replace(/\\begin\{textblock\*?\}[^]*?\\includegraphics[^]*?\\end\{textblock\*?\}/g, '');
+        // Clean up multiple empty lines
+        latexToCompile = latexToCompile.replace(/\n\s*\n\s*\n/g, '\n\n');
+        console.log('[editor] Cleaned up image references from LaTeX (no valid images)');
+      }
+      
       const payload = {
-        latex: document.latexContent,
+        latex: latexToCompile,
         images: validImages
       };
 

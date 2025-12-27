@@ -1,0 +1,9 @@
+﻿{
+    "images":  [
+                   {
+                       "filename":  "element_0.png",
+                       "base64":  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+                   }
+               ],
+    "latex":  "\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\n\\section{Image Test}\nThis document contains an image:\n\n\\begin{center}\n\\includegraphics[width=2cm]{element_0.png}\n\\end{center}\n\nAnd some text after the image.\n\\end{document}"
+}
