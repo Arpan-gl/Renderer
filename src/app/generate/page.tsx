@@ -12,11 +12,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
-import { FileText, Download, Edit, Sparkles, Loader2, MessageSquare, AlertCircle } from "lucide-react"
+import { FileText, Download, Edit, Sparkles, Loader2, MessageSquare, AlertCircle, Mic, MicOff, Square } from "lucide-react"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { useVoiceRecorder } from "@/hooks/useVoiceRecorder"
 
 const documentTypes = [
   { value: "research-paper", label: "Research Paper" },
@@ -35,6 +36,37 @@ export default function GeneratePage() {
   const [documentId, setDocumentId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null)
+
+  // Voice recording hook
+  const {
+    isRecording,
+    isProcessing,
+    startRecording,
+    stopRecording,
+    cancelRecording,
+    recordingDuration,
+    error: voiceError,
+  } = useVoiceRecorder({
+    maxDurationMs: 120000, // 2 minutes max
+    onTranscription: (text) => {
+      // Append transcribed text to description
+      setDescription((prev) => {
+        const separator = prev.trim() ? ' ' : '';
+        return prev + separator + text;
+      });
+      toast.success("Voice transcribed successfully!");
+    },
+    onError: (errorMessage) => {
+      toast.error(errorMessage);
+    },
+  });
+
+  // Format recording duration as MM:SS
+  const formatDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const handleGenerate = async () => {
     if (!description.trim()) {
@@ -140,14 +172,77 @@ export default function GeneratePage() {
 
                 {/* Description */}
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    placeholder="Example: Create a research paper on water pollution using IoT and AI. Include abstract, introduction, methodology, results, and conclusion sections."
-                    className="min-h-[150px] resize-none"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                  />
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="description">Description</Label>
+                    <div className="flex items-center gap-2">
+                      {isRecording && (
+                        <span className="text-sm text-red-500 font-medium animate-pulse">
+                          ● Recording {formatDuration(recordingDuration)}
+                        </span>
+                      )}
+                      {isProcessing && (
+                        <span className="text-sm text-muted-foreground flex items-center gap-1">
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                          Transcribing...
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="relative">
+                    <Textarea
+                      id="description"
+                      placeholder="Example: Create a research paper on water pollution using IoT and AI. Include abstract, introduction, methodology, results, and conclusion sections."
+                      className="min-h-[150px] resize-none pr-14"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      disabled={isRecording || isProcessing}
+                    />
+                    <div className="absolute right-2 bottom-2 flex flex-col gap-1">
+                      {!isRecording ? (
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-9 w-9 rounded-full hover:bg-primary/10"
+                          onClick={startRecording}
+                          disabled={isProcessing || isGenerating}
+                          title="Start voice recording (Free for <5s, 2 credits for 5-30s, 5 credits for >30s)"
+                        >
+                          {isProcessing ? (
+                            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                          ) : (
+                            <Mic className="w-5 h-5 text-primary" />
+                          )}
+                        </Button>
+                      ) : (
+                        <div className="flex gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="destructive"
+                            className="h-9 w-9 rounded-full"
+                            onClick={stopRecording}
+                            title="Stop recording and transcribe"
+                          >
+                            <Square className="w-4 h-4 fill-current" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="h-9 w-9 rounded-full hover:bg-destructive/10"
+                            onClick={cancelRecording}
+                            title="Cancel recording"
+                          >
+                            <MicOff className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    💡 Click the microphone to dictate your description. Free for recordings under 5 seconds.
+                  </p>
                 </div>
 
                 {error && (
